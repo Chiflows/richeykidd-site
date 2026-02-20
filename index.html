@@ -427,8 +427,28 @@ section::before {
     transform: translateZ(0);
 }
 
-@media (max-width: 480px) {
-    .hero h1 .typing-text { white-space: normal; }
+@media (max-width: 768px) {
+    /* iOS Safari breaks -webkit-background-clip:text when backdrop-filter
+       exists in the compositing tree. Use solid color on mobile instead. */
+    .hero h1 .typing-text {
+        white-space: normal;
+        background: none;
+        -webkit-background-clip: initial;
+        -webkit-text-fill-color: var(--cyan);
+        background-clip: initial;
+    }
+    .stat-number {
+        background: none;
+        -webkit-background-clip: initial;
+        -webkit-text-fill-color: var(--cyan);
+        background-clip: initial;
+    }
+    .roi-result-item.highlight .value {
+        background: none;
+        -webkit-background-clip: initial;
+        -webkit-text-fill-color: var(--cyan);
+        background-clip: initial;
+    }
     h1 { font-size: clamp(1.7rem, 7vw, 2.4rem); }
 }
 

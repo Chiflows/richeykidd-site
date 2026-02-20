@@ -423,6 +423,8 @@ section::before {
     -webkit-text-fill-color: transparent;
     background-clip: text;
     white-space: nowrap;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
 }
 
 @media (max-width: 480px) {
@@ -523,6 +525,12 @@ section::before {
     inset: 0;
     z-index: -1;
     pointer-events: none;
+}
+
+/* Remove canvas on mobile — eliminates iOS compositing conflicts
+   that break gradient text and reduces GPU load */
+@media (max-width: 768px) {
+    #particles { display: none; }
 }
 
 /* ============================================
@@ -986,6 +994,8 @@ section::before {
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
 }
 
 /* ============================================
@@ -1074,8 +1084,10 @@ section::before {
     padding: 32px 16px;
     background: var(--glass);
     backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     border: 1px solid var(--glass-border);
     border-radius: var(--radius-lg);
+    isolation: isolate;
 }
 
 .stat-number {
@@ -1086,6 +1098,8 @@ section::before {
     -webkit-text-fill-color: transparent;
     background-clip: text;
     margin-bottom: 8px;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
 }
 
 .stat-label { font-size: 0.85rem; color: var(--white-muted); }
@@ -1554,6 +1568,7 @@ section::before {
     flex-direction: column;
     align-items: flex-end;
     gap: 12px;
+    pointer-events: none;
 }
 
 /* The circle button */
@@ -1570,6 +1585,7 @@ section::before {
     justify-content: center;
     position: relative;
     transition: var(--transition);
+    pointer-events: auto;
 }
 
 .fab-btn:hover { transform: scale(1.08); box-shadow: 0 6px 32px rgba(0,229,255,0.5); }
@@ -1861,7 +1877,7 @@ section::before {
 
 @media (max-width: 480px) {
     .fab-window { width: calc(100vw - 16px); max-height: calc(100vh - 100px); height: 450px; border-radius: var(--radius-lg); }
-    .fab-wrap { bottom: 16px; right: 8px; left: 8px; align-items: flex-end; }
+    .fab-wrap { bottom: 16px; right: 8px; align-items: flex-end; }
     .fab-btn { width: 56px; height: 56px; }
     .fab-btn svg { width: 24px; height: 24px; }
     .fab-input-area { padding: 8px 10px 12px; }

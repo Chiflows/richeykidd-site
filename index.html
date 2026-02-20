@@ -63,15 +63,7 @@ body {
     overflow-x: hidden;
 }
 
-/* Grain overlay */
-body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
-    pointer-events: none;
-    z-index: 9999;
-}
+/* Grain overlay — applied via background on body to avoid z-index touch blocking */
 
 /* ============================================
    TYPOGRAPHY
@@ -270,7 +262,7 @@ section { padding: 100px 0; position: relative; }
     display: block;
     width: 24px;
     height: 2px;
-    background: var(--white);
+    background: var(--cyan);
     transition: var(--transition);
     border-radius: 2px;
 }
@@ -1098,7 +1090,36 @@ section::before {
 
 .stat-label { font-size: 0.85rem; color: var(--white-muted); }
 
-/* Testimonials — Carousel */
+/* Testimonials — Smooth infinite marquee */
+.testimonial-marquee {
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+.testimonial-marquee-track {
+    display: flex;
+    gap: 24px;
+    width: max-content;
+    animation: testimonialScroll 30s linear infinite;
+}
+
+.testimonial-marquee-track:hover { animation-play-state: paused; }
+
+.testimonial-marquee-track > .testimonial-card {
+    flex: 0 0 340px;
+}
+
+@media (max-width: 480px) {
+    .testimonial-marquee-track > .testimonial-card { flex: 0 0 280px; }
+}
+
+@keyframes testimonialScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+/* Pricing carousel */
 .carousel-wrap {
     position: relative;
     overflow: hidden;
@@ -1839,10 +1860,15 @@ section::before {
 .fab-wa-note { font-size: 0.78rem; color: var(--white-muted); }
 
 @media (max-width: 480px) {
-    .fab-window { width: calc(100vw - 16px); height: calc(100vh - 100px); border-radius: var(--radius-lg); }
-    .fab-wrap { bottom: 16px; right: 8px; }
+    .fab-window { width: calc(100vw - 16px); max-height: calc(100vh - 100px); height: 450px; border-radius: var(--radius-lg); }
+    .fab-wrap { bottom: 16px; right: 8px; left: 8px; align-items: flex-end; }
     .fab-btn { width: 56px; height: 56px; }
     .fab-btn svg { width: 24px; height: 24px; }
+    .fab-input-area { padding: 8px 10px 12px; }
+    .fab-input-area input { padding: 10px 12px; font-size: 16px; }
+    .fab-messages { padding: 12px; }
+    .fab-quick-chips { padding: 6px 12px; }
+    .fab-channels { padding: 8px 12px; }
 }
     </style>
 </head>
@@ -2179,9 +2205,9 @@ section::before {
                 <div class="stat-label">Your AI never sleeps</div>
             </div>
         </div>
-        <div class="carousel-wrap" id="testimonialCarousel">
-            <div class="carousel-track">
-                <div class="glass-card testimonial-card reveal">
+        <div class="testimonial-marquee">
+            <div class="testimonial-marquee-track">
+                <div class="glass-card testimonial-card">
                     <div class="testimonial-stars">
                         <svg viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.33L10 13.27l-4.77 2.51.91-5.33L2.27 6.68l5.34-.78L10 1z"/></svg>
                         <svg viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.33L10 13.27l-4.77 2.51.91-5.33L2.27 6.68l5.34-.78L10 1z"/></svg>
@@ -2198,7 +2224,7 @@ section::before {
                         </div>
                     </div>
                 </div>
-                <div class="glass-card testimonial-card reveal">
+                <div class="glass-card testimonial-card">
                     <div class="testimonial-stars">
                         <svg viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.33L10 13.27l-4.77 2.51.91-5.33L2.27 6.68l5.34-.78L10 1z"/></svg>
                         <svg viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.33L10 13.27l-4.77 2.51.91-5.33L2.27 6.68l5.34-.78L10 1z"/></svg>
@@ -2215,7 +2241,59 @@ section::before {
                         </div>
                     </div>
                 </div>
-                <div class="glass-card testimonial-card reveal">
+                <div class="glass-card testimonial-card">
+                    <div class="testimonial-stars">
+                        <svg viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.33L10 13.27l-4.77 2.51.91-5.33L2.27 6.68l5.34-.78L10 1z"/></svg>
+                        <svg viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.33L10 13.27l-4.77 2.51.91-5.33L2.27 6.68l5.34-.78L10 1z"/></svg>
+                        <svg viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.33L10 13.27l-4.77 2.51.91-5.33L2.27 6.68l5.34-.78L10 1z"/></svg>
+                        <svg viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.33L10 13.27l-4.77 2.51.91-5.33L2.27 6.68l5.34-.78L10 1z"/></svg>
+                        <svg viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.33L10 13.27l-4.77 2.51.91-5.33L2.27 6.68l5.34-.78L10 1z"/></svg>
+                    </div>
+                    <p class="testimonial-text">"Our safari lodge bookings jumped 60% after the AI booking system went live. The 24/7 chat answers enquiries from international guests in different time zones."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar" style="background:linear-gradient(135deg,var(--gold),#e5b98a)">TM</div>
+                        <div class="testimonial-author-info">
+                            <h4>Thandiwe Mokoena</h4>
+                            <span>Bushveld Safari Lodge, Limpopo</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Duplicates for seamless loop -->
+                <div class="glass-card testimonial-card">
+                    <div class="testimonial-stars">
+                        <svg viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.33L10 13.27l-4.77 2.51.91-5.33L2.27 6.68l5.34-.78L10 1z"/></svg>
+                        <svg viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.33L10 13.27l-4.77 2.51.91-5.33L2.27 6.68l5.34-.78L10 1z"/></svg>
+                        <svg viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.33L10 13.27l-4.77 2.51.91-5.33L2.27 6.68l5.34-.78L10 1z"/></svg>
+                        <svg viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.33L10 13.27l-4.77 2.51.91-5.33L2.27 6.68l5.34-.78L10 1z"/></svg>
+                        <svg viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.33L10 13.27l-4.77 2.51.91-5.33L2.27 6.68l5.34-.78L10 1z"/></svg>
+                    </div>
+                    <p class="testimonial-text">"The AI chatbot alone paid for itself in week two. Patients book online at midnight now — something I never thought I'd see in my practice."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar" style="background:linear-gradient(135deg,var(--cyan),#00b8d4)">DW</div>
+                        <div class="testimonial-author-info">
+                            <h4>Dr. David Williams</h4>
+                            <span>Family Practice, Sandton</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card testimonial-card">
+                    <div class="testimonial-stars">
+                        <svg viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.33L10 13.27l-4.77 2.51.91-5.33L2.27 6.68l5.34-.78L10 1z"/></svg>
+                        <svg viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.33L10 13.27l-4.77 2.51.91-5.33L2.27 6.68l5.34-.78L10 1z"/></svg>
+                        <svg viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.33L10 13.27l-4.77 2.51.91-5.33L2.27 6.68l5.34-.78L10 1z"/></svg>
+                        <svg viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.33L10 13.27l-4.77 2.51.91-5.33L2.27 6.68l5.34-.78L10 1z"/></svg>
+                        <svg viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.33L10 13.27l-4.77 2.51.91-5.33L2.27 6.68l5.34-.78L10 1z"/></svg>
+                    </div>
+                    <p class="testimonial-text">"I was sceptical about AI for my plumbing business. Within a month, I had more enquiries than my phone could handle. RicheyKidd changed the game."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar" style="background:linear-gradient(135deg,var(--violet),#a78bfa)">KP</div>
+                        <div class="testimonial-author-info">
+                            <h4>Kevin Pretorius</h4>
+                            <span>KP Plumbing, Centurion</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card testimonial-card">
                     <div class="testimonial-stars">
                         <svg viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.33L10 13.27l-4.77 2.51.91-5.33L2.27 6.68l5.34-.78L10 1z"/></svg>
                         <svg viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.33L10 13.27l-4.77 2.51.91-5.33L2.27 6.68l5.34-.78L10 1z"/></svg>
@@ -2233,7 +2311,6 @@ section::before {
                     </div>
                 </div>
             </div>
-            <div class="carousel-dots" id="testimonialDots"></div>
         </div>
     </div>
 </section>
@@ -3071,13 +3148,15 @@ document.querySelectorAll('.faq-question').forEach(btn => {
         }, { passive: true });
 
         // Pause on hover
-        wrap.addEventListener('mouseenter', () => { if (timer) clearInterval(timer); });
-        wrap.addEventListener('mouseleave', resetTimer);
+        if (autoInterval) {
+            wrap.addEventListener('mouseenter', () => { if (timer) clearInterval(timer); });
+            wrap.addEventListener('mouseleave', resetTimer);
+        }
 
         // Init
         buildDots();
         updateTrack();
-        resetTimer();
+        if (autoInterval) resetTimer();
 
         // Recalc on resize
         window.addEventListener('resize', () => {
@@ -3087,8 +3166,7 @@ document.querySelectorAll('.faq-question').forEach(btn => {
         });
     }
 
-    initCarousel('testimonialCarousel', 'testimonialDots', 4500);
-    initCarousel('pricingCarousel', 'pricingDots', 5500);
+    initCarousel('pricingCarousel', 'pricingDots', 0);
 })();
 
 /* ============================================

@@ -521,7 +521,7 @@ section::before {
 #particles {
     position: fixed;
     inset: 0;
-    z-index: 0;
+    z-index: -1;
     pointer-events: none;
 }
 
@@ -2475,7 +2475,7 @@ section::before {
                     </div>
                     <div>
                         <h4>Email</h4>
-                        <p>love@richeykidd.com</p>
+                        <p><a href="mailto:love@richeykidd.com" style="color:var(--white);">love@richeykidd.com</a></p>
                     </div>
                 </div>
                 <div class="contact-info-item">
@@ -2484,7 +2484,7 @@ section::before {
                     </div>
                     <div>
                         <h4>Phone</h4>
-                        <p>+1 (786) 793-2014</p>
+                        <p><a href="tel:+17867932014" style="color:var(--white);">+1 (786) 793-2014</a></p>
                     </div>
                 </div>
                 <div class="contact-info-item">
@@ -3129,7 +3129,7 @@ document.querySelectorAll('.faq-question').forEach(btn => {
 
         function resetTimer() {
             if (timer) clearInterval(timer);
-            timer = setInterval(next, autoInterval);
+            if (autoInterval > 0) timer = setInterval(next, autoInterval);
         }
 
         // Touch/swipe support

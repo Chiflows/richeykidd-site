@@ -1019,6 +1019,657 @@ section::before {
 }
 
 /* ============================================
+   SMART BOOKING DEMO
+   ============================================ */
+.booking-container {
+    max-width: 520px;
+    margin: 0 auto;
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    padding: 28px 24px;
+    text-align: left;
+}
+
+.booking-progress-bar {
+    height: 4px;
+    background: var(--bg-dark);
+    border-radius: 4px;
+    margin-bottom: 16px;
+    overflow: hidden;
+}
+
+.booking-progress-fill {
+    height: 100%;
+    width: 25%;
+    background: linear-gradient(90deg, var(--cyan), #00b8d4);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+}
+
+.booking-step-label {
+    font-size: 0.8rem;
+    color: var(--white-muted);
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.booking-step { display: none; }
+.booking-step.active { display: block; animation: bookingFadeIn 0.35s ease; }
+
+@keyframes bookingFadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Step 1: Service cards */
+.booking-services {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+@media (max-width: 480px) {
+    .booking-services { grid-template-columns: 1fr; }
+}
+
+.booking-service-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 20px 12px;
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: inherit;
+    color: var(--white);
+    text-align: center;
+}
+
+.booking-service-card:hover {
+    border-color: var(--cyan);
+    background: rgba(0,229,255,0.05);
+}
+
+.booking-service-card.selected {
+    border-color: var(--cyan);
+    background: var(--cyan-dim);
+    box-shadow: 0 0 16px rgba(0,229,255,0.15);
+}
+
+.booking-service-icon { display: flex; align-items: center; justify-content: center; }
+
+.booking-service-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.booking-service-meta {
+    font-size: 0.75rem;
+    color: var(--white-muted);
+}
+
+/* Step 2: Calendar */
+.booking-calendar {
+    background: var(--bg-dark);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.booking-cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.booking-cal-title {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--white);
+}
+
+.booking-cal-nav {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--white-muted);
+    font-size: 1rem;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    font-family: inherit;
+}
+
+.booking-cal-nav:hover { border-color: var(--cyan); color: var(--cyan); }
+
+.booking-cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.booking-cal-weekdays span {
+    text-align: center;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--white-muted);
+    text-transform: uppercase;
+    padding: 4px 0;
+}
+
+.booking-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+}
+
+.booking-cal-day {
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    cursor: default;
+    color: var(--white-muted);
+    border: none;
+    background: none;
+    font-family: inherit;
+    position: relative;
+    transition: var(--transition);
+}
+
+.booking-cal-day.empty { visibility: hidden; }
+.booking-cal-day.past { opacity: 0.25; }
+
+.booking-cal-day.weekend {
+    color: rgba(240,240,245,0.25);
+}
+
+.booking-cal-day.available {
+    color: var(--white);
+    cursor: pointer;
+}
+
+.booking-cal-day.available::after {
+    content: '';
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--success);
+    position: absolute;
+    bottom: 4px;
+}
+
+.booking-cal-day.available:hover {
+    background: rgba(0,229,255,0.1);
+}
+
+.booking-cal-day.selected {
+    background: var(--cyan-dim);
+    color: var(--cyan);
+    font-weight: 700;
+    border: 1px solid var(--cyan);
+}
+
+.booking-cal-day.today {
+    font-weight: 700;
+    color: var(--cyan);
+}
+
+/* Step 3: Time slots */
+.booking-time-section { margin-bottom: 20px; }
+
+.booking-time-heading {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--white-muted);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.booking-time-slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.booking-time-pill {
+    padding: 10px 18px;
+    border-radius: 100px;
+    font-size: 0.85rem;
+    font-family: inherit;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--bg-dark);
+    color: var(--white);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.booking-time-pill:hover:not(.taken) {
+    border-color: var(--cyan);
+    color: var(--cyan);
+}
+
+.booking-time-pill.selected {
+    background: var(--cyan-dim);
+    border-color: var(--cyan);
+    color: var(--cyan);
+    font-weight: 600;
+}
+
+.booking-time-pill.taken {
+    opacity: 0.3;
+    cursor: not-allowed;
+    text-decoration: line-through;
+}
+
+/* Step 4: Summary */
+.booking-summary-card {
+    background: var(--bg-dark);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 24px;
+}
+
+.booking-summary-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: var(--cyan);
+}
+
+.booking-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.booking-summary-row:last-of-type { border-bottom: none; }
+
+.booking-summary-label {
+    font-size: 0.85rem;
+    color: var(--white-muted);
+}
+
+.booking-summary-value {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--white);
+}
+
+.booking-confirm-btn {
+    width: 100%;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+/* Step 5: Success */
+.booking-success {
+    text-align: center;
+    padding: 24px 0;
+}
+
+.booking-checkmark {
+    margin-bottom: 16px;
+    animation: bookingPop 0.5s ease;
+}
+
+@keyframes bookingPop {
+    0% { transform: scale(0); }
+    60% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
+
+.booking-check-path {
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    animation: bookingDraw 0.6s 0.3s ease forwards;
+}
+
+@keyframes bookingDraw {
+    to { stroke-dashoffset: 0; }
+}
+
+.booking-success-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--success);
+    margin-bottom: 8px;
+}
+
+.booking-success-text {
+    color: var(--white-muted);
+    margin-bottom: 24px;
+}
+
+.booking-success-cta p {
+    color: var(--white-dim);
+    margin-bottom: 12px;
+    font-size: 0.95rem;
+}
+
+.booking-success-cta .btn { margin: 4px; }
+
+.booking-back-btn {
+    display: block;
+    margin: 16px auto 0;
+    background: none;
+    border: none;
+    color: var(--white-muted);
+    font-family: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    padding: 8px 16px;
+    transition: var(--transition);
+}
+
+.booking-back-btn:hover { color: var(--cyan); }
+
+/* ============================================
+   AI RECEPTIONIST DEMO
+   ============================================ */
+.receptionist-container {
+    max-width: 520px;
+    margin: 0 auto;
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    padding: 28px 24px;
+    min-height: 380px;
+    position: relative;
+}
+
+.receptionist-stage {
+    position: relative;
+}
+
+.receptionist-phase {
+    display: none;
+    animation: recFadeIn 0.45s ease;
+}
+
+.receptionist-phase.active { display: block; }
+
+@keyframes recFadeIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Phase 1: Phone ring */
+.receptionist-phone-ring {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--cyan-dim);
+    border: 2px solid var(--cyan);
+    margin: 0 auto 20px;
+    animation: recRing 0.6s ease infinite alternate;
+}
+
+@keyframes recRing {
+    0% { transform: rotate(-8deg) scale(1); }
+    100% { transform: rotate(8deg) scale(1.05); }
+}
+
+.receptionist-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--bg-dark);
+    border: 1px solid var(--cyan);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--cyan);
+    animation: recSlideIn 0.4s ease;
+}
+
+@keyframes recSlideIn {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.receptionist-banner-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+    animation: pulse 1.5s infinite;
+}
+
+/* Phase 2: Enquiry */
+.receptionist-enquiry-card {
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    text-align: left;
+}
+
+.receptionist-enquiry-from {
+    font-size: 0.75rem;
+    color: var(--white-muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.receptionist-enquiry-msg {
+    font-size: 0.95rem;
+    color: var(--white);
+    font-style: italic;
+    line-height: 1.6;
+}
+
+.receptionist-thinking {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px;
+    color: var(--white-muted);
+    font-size: 0.85rem;
+}
+
+.receptionist-thinking-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--cyan);
+    animation: recDotBounce 1.2s infinite;
+}
+
+.receptionist-thinking-dot:nth-child(2) { animation-delay: 0.15s; }
+.receptionist-thinking-dot:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes recDotBounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-6px); opacity: 1; }
+}
+
+.receptionist-thinking-text {
+    margin-left: 4px;
+    font-style: italic;
+}
+
+/* Phase 3: Classification cards */
+.receptionist-classifications {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    text-align: left;
+}
+
+@media (max-width: 400px) {
+    .receptionist-classifications { grid-template-columns: 1fr; }
+}
+
+.receptionist-class-card {
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.receptionist-class-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.receptionist-class-label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--white-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+}
+
+.receptionist-class-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.receptionist-class-badge.green {
+    background: rgba(52,211,153,0.15);
+    color: var(--success);
+    border: 1px solid rgba(52,211,153,0.3);
+}
+
+.receptionist-class-badge.yellow {
+    background: rgba(245,158,11,0.15);
+    color: #f59e0b;
+    border: 1px solid rgba(245,158,11,0.3);
+}
+
+.receptionist-class-badge.cyan {
+    background: var(--cyan-dim);
+    color: var(--cyan);
+    border: 1px solid rgba(0,229,255,0.3);
+}
+
+/* Phase 4: Response */
+.receptionist-response-card {
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    border-left: 3px solid var(--cyan);
+    padding: 20px;
+    text-align: left;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.receptionist-response-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.receptionist-response-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+}
+
+.receptionist-response-msg {
+    font-size: 0.9rem;
+    color: var(--white-dim);
+    line-height: 1.65;
+}
+
+/* Phase 5: Actions checklist */
+.receptionist-actions {
+    text-align: left;
+}
+
+.receptionist-action-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    color: var(--white);
+    opacity: 0;
+    transform: translateX(-12px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.receptionist-action-item.visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.receptionist-action-check {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(52,211,153,0.15);
+    color: var(--success);
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+/* Phase 6: Finale */
+.receptionist-finale {
+    text-align: center;
+    padding: 20px 0;
+}
+
+.receptionist-finale-stat {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.receptionist-finale .btn { margin: 4px; }
+
+.receptionist-replay-btn { margin-top: 8px; }
+
+/* ============================================
    PROCESS TIMELINE
    ============================================ */
 .timeline {
@@ -2043,6 +2694,8 @@ section::before {
             <button class="demo-tab active" data-tab="chat">AI Chat Assistant</button>
             <button class="demo-tab" data-tab="audit">Website Audit</button>
             <button class="demo-tab" data-tab="roi">ROI Calculator</button>
+            <button class="demo-tab" data-tab="booking">Smart Booking</button>
+            <button class="demo-tab" data-tab="receptionist">AI Receptionist</button>
         </div>
 
         <!-- Chat Demo -->
@@ -2171,6 +2824,199 @@ section::before {
                 </div>
             </div>
         </div>
+
+        <!-- Smart Booking -->
+        <div class="demo-panel" id="demo-booking">
+            <div class="booking-container reveal">
+                <div class="booking-progress-bar">
+                    <div class="booking-progress-fill" id="bookingProgressFill"></div>
+                </div>
+                <div class="booking-step-label" id="bookingStepLabel">Step 1 of 4 — Select a Service</div>
+
+                <!-- Step 1: Service Selection -->
+                <div class="booking-step active" id="bookingStep1">
+                    <div class="booking-services">
+                        <button class="booking-service-card" data-service="General Consultation" data-duration="30 min" data-price="R650">
+                            <span class="booking-service-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+                            <span class="booking-service-name">General Consultation</span>
+                            <span class="booking-service-meta">30 min &middot; R650</span>
+                        </button>
+                        <button class="booking-service-card" data-service="Follow-up Visit" data-duration="20 min" data-price="R400">
+                            <span class="booking-service-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M9 14l2 2 4-4"/></svg></span>
+                            <span class="booking-service-name">Follow-up Visit</span>
+                            <span class="booking-service-meta">20 min &middot; R400</span>
+                        </button>
+                        <button class="booking-service-card" data-service="Specialist Referral" data-duration="45 min" data-price="R950">
+                            <span class="booking-service-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4-4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></span>
+                            <span class="booking-service-name">Specialist Referral</span>
+                            <span class="booking-service-meta">45 min &middot; R950</span>
+                        </button>
+                        <button class="booking-service-card" data-service="Emergency Consultation" data-duration="60 min" data-price="R1,200">
+                            <span class="booking-service-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+                            <span class="booking-service-name">Emergency Consultation</span>
+                            <span class="booking-service-meta">60 min &middot; R1,200</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Date Selection -->
+                <div class="booking-step" id="bookingStep2">
+                    <div class="booking-calendar">
+                        <div class="booking-cal-header">
+                            <button class="booking-cal-nav" id="bookingPrevMonth" aria-label="Previous month">&larr;</button>
+                            <span class="booking-cal-title" id="bookingCalTitle"></span>
+                            <button class="booking-cal-nav" id="bookingNextMonth" aria-label="Next month">&rarr;</button>
+                        </div>
+                        <div class="booking-cal-weekdays">
+                            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                        </div>
+                        <div class="booking-cal-grid" id="bookingCalGrid"></div>
+                    </div>
+                    <button class="booking-back-btn" id="bookingBack2">Back</button>
+                </div>
+
+                <!-- Step 3: Time Slots -->
+                <div class="booking-step" id="bookingStep3">
+                    <div class="booking-time-section">
+                        <h4 class="booking-time-heading">Morning</h4>
+                        <div class="booking-time-slots" id="bookingMorningSlots"></div>
+                    </div>
+                    <div class="booking-time-section">
+                        <h4 class="booking-time-heading">Afternoon</h4>
+                        <div class="booking-time-slots" id="bookingAfternoonSlots"></div>
+                    </div>
+                    <button class="booking-back-btn" id="bookingBack3">Back</button>
+                </div>
+
+                <!-- Step 4: Confirmation -->
+                <div class="booking-step" id="bookingStep4">
+                    <div class="booking-summary-card">
+                        <h4 class="booking-summary-title">Booking Summary</h4>
+                        <div class="booking-summary-row"><span class="booking-summary-label">Service</span><span class="booking-summary-value" id="bookingSumService"></span></div>
+                        <div class="booking-summary-row"><span class="booking-summary-label">Date</span><span class="booking-summary-value" id="bookingSumDate"></span></div>
+                        <div class="booking-summary-row"><span class="booking-summary-label">Time</span><span class="booking-summary-value" id="bookingSumTime"></span></div>
+                        <div class="booking-summary-row"><span class="booking-summary-label">Duration</span><span class="booking-summary-value" id="bookingSumDuration"></span></div>
+                        <div class="booking-summary-row"><span class="booking-summary-label">Price</span><span class="booking-summary-value" id="bookingSumPrice"></span></div>
+                        <button class="btn btn-primary booking-confirm-btn" id="bookingConfirmBtn">Confirm Booking</button>
+                    </div>
+                    <button class="booking-back-btn" id="bookingBack4">Back</button>
+                </div>
+
+                <!-- Step 5: Success -->
+                <div class="booking-step" id="bookingStep5">
+                    <div class="booking-success">
+                        <div class="booking-checkmark">
+                            <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+                                <circle cx="32" cy="32" r="30" stroke="var(--success)" stroke-width="3"/>
+                                <path class="booking-check-path" d="M20 33l8 8 16-18" stroke="var(--success)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <h3 class="booking-success-title">Booking Confirmed!</h3>
+                        <p class="booking-success-text">SMS &amp; email confirmation sent.</p>
+                        <div class="booking-success-cta">
+                            <p>Want this for your business?</p>
+                            <a href="#contact" class="btn btn-primary">Get Smart Booking</a>
+                            <button class="btn btn-outline btn-sm booking-restart-btn" id="bookingRestart">Try Again</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Receptionist -->
+        <div class="demo-panel" id="demo-receptionist">
+            <div class="receptionist-container reveal">
+                <div class="receptionist-stage" id="receptionistStage">
+
+                    <!-- Phase 1: Incoming notification -->
+                    <div class="receptionist-phase" id="recPhase1">
+                        <div class="receptionist-phone-ring" id="recPhoneRing">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+                        </div>
+                        <div class="receptionist-banner" id="recBanner">
+                            <span class="receptionist-banner-dot"></span>
+                            New enquiry received via website
+                        </div>
+                    </div>
+
+                    <!-- Phase 2: AI Analysis -->
+                    <div class="receptionist-phase" id="recPhase2">
+                        <div class="receptionist-enquiry-card">
+                            <div class="receptionist-enquiry-from">From: Website Contact Form</div>
+                            <p class="receptionist-enquiry-msg">"Hi, I need to book an appointment for my lower back pain. Are there any openings this week?"</p>
+                        </div>
+                        <div class="receptionist-thinking" id="recThinking">
+                            <span class="receptionist-thinking-dot"></span>
+                            <span class="receptionist-thinking-dot"></span>
+                            <span class="receptionist-thinking-dot"></span>
+                            <span class="receptionist-thinking-text">AI analysing enquiry...</span>
+                        </div>
+                    </div>
+
+                    <!-- Phase 3: Classification -->
+                    <div class="receptionist-phase" id="recPhase3">
+                        <div class="receptionist-classifications" id="recClassifications">
+                            <div class="receptionist-class-card" data-delay="0">
+                                <span class="receptionist-class-label">Intent</span>
+                                <span class="receptionist-class-badge green">Appointment Request</span>
+                            </div>
+                            <div class="receptionist-class-card" data-delay="1">
+                                <span class="receptionist-class-label">Urgency</span>
+                                <span class="receptionist-class-badge yellow">Medium</span>
+                            </div>
+                            <div class="receptionist-class-card" data-delay="2">
+                                <span class="receptionist-class-label">Service Match</span>
+                                <span class="receptionist-class-badge cyan">Physiotherapy Consultation</span>
+                            </div>
+                            <div class="receptionist-class-card" data-delay="3">
+                                <span class="receptionist-class-label">Sentiment</span>
+                                <span class="receptionist-class-badge green">Positive</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phase 4: Response Generated -->
+                    <div class="receptionist-phase" id="recPhase4">
+                        <div class="receptionist-response-card" id="recResponse">
+                            <div class="receptionist-response-label">AI-Generated Response</div>
+                            <p class="receptionist-response-msg">Hi! Thank you for reaching out. I can see we have openings for physiotherapy this Thursday at 10:00 and Friday at 14:30. Would either of these work for you? I'll send a confirmation with all the details once you choose a slot.</p>
+                        </div>
+                    </div>
+
+                    <!-- Phase 5: Actions Taken -->
+                    <div class="receptionist-phase" id="recPhase5">
+                        <div class="receptionist-actions" id="recActions">
+                            <div class="receptionist-action-item" data-delay="0">
+                                <span class="receptionist-action-check">&#10003;</span>
+                                Lead added to CRM
+                            </div>
+                            <div class="receptionist-action-item" data-delay="1">
+                                <span class="receptionist-action-check">&#10003;</span>
+                                Appointment hold placed (Thu 10:00, Fri 14:30)
+                            </div>
+                            <div class="receptionist-action-item" data-delay="2">
+                                <span class="receptionist-action-check">&#10003;</span>
+                                SMS notification sent to practitioner
+                            </div>
+                            <div class="receptionist-action-item" data-delay="3">
+                                <span class="receptionist-action-check">&#10003;</span>
+                                Follow-up reminder scheduled (24h)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phase 6: Final CTA -->
+                    <div class="receptionist-phase" id="recPhase6">
+                        <div class="receptionist-finale">
+                            <p class="receptionist-finale-stat">All of this happened in under 3 seconds.<br>No human required.</p>
+                            <a href="#contact" class="btn btn-primary">Get AI Receptionist</a>
+                            <button class="btn btn-outline btn-sm receptionist-replay-btn" id="recReplayBtn">Replay</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 </section>
 
@@ -2945,6 +3791,12 @@ document.querySelectorAll('.demo-tab').forEach(tab => {
         document.querySelectorAll('.demo-panel').forEach(p => p.classList.remove('active'));
         tab.classList.add('active');
         document.getElementById('demo-' + tab.dataset.tab).classList.add('active');
+        /* Trigger receptionist animation when its tab is selected */
+        if (tab.dataset.tab === 'receptionist' && window._receptionistPlay) {
+            window._receptionistPlay();
+        } else if (window._receptionistStop) {
+            window._receptionistStop();
+        }
     });
 });
 
@@ -3058,6 +3910,283 @@ document.querySelectorAll('.demo-tab').forEach(tab => {
     });
 
     update();
+})();
+
+/* ============================================
+   SMART BOOKING DEMO
+   ============================================ */
+(function() {
+    var bookingState = { service: '', duration: '', price: '', date: null, time: '', step: 1, month: new Date().getMonth(), year: new Date().getFullYear() };
+    var takenSlots = {};
+    var morningTimes = ['9:00','9:30','10:00','10:30','11:00'];
+    var afternoonTimes = ['14:00','14:30','15:00','15:30','16:00'];
+    var monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+    /* Generate random taken slots */
+    function generateTaken() {
+        takenSlots = {};
+        var all = morningTimes.concat(afternoonTimes);
+        var count = 2 + Math.floor(Math.random() * 3);
+        while (Object.keys(takenSlots).length < count) {
+            takenSlots[all[Math.floor(Math.random() * all.length)]] = true;
+        }
+    }
+
+    function goToStep(n) {
+        bookingState.step = n;
+        for (var i = 1; i <= 5; i++) {
+            var el = document.getElementById('bookingStep' + i);
+            if (el) { el.classList.toggle('active', i === n); }
+        }
+        var fill = document.getElementById('bookingProgressFill');
+        var label = document.getElementById('bookingStepLabel');
+        if (n <= 4) {
+            fill.style.width = (n * 25) + '%';
+            var labels = ['Select a Service','Choose a Date','Pick a Time','Confirm Booking'];
+            label.textContent = 'Step ' + n + ' of 4 \u2014 ' + labels[n - 1];
+            label.style.display = '';
+            fill.parentElement.style.display = '';
+        } else {
+            fill.style.width = '100%';
+            label.style.display = 'none';
+            fill.parentElement.style.display = 'none';
+        }
+    }
+
+    /* Service cards */
+    document.querySelectorAll('.booking-service-card').forEach(function(card) {
+        card.addEventListener('click', function() {
+            document.querySelectorAll('.booking-service-card').forEach(function(c) { c.classList.remove('selected'); });
+            card.classList.add('selected');
+            bookingState.service = card.dataset.service;
+            bookingState.duration = card.dataset.duration;
+            bookingState.price = card.dataset.price;
+            setTimeout(function() { goToStep(2); renderCalendar(); }, 300);
+        });
+    });
+
+    /* Calendar */
+    function renderCalendar() {
+        var m = bookingState.month;
+        var y = bookingState.year;
+        document.getElementById('bookingCalTitle').textContent = monthNames[m] + ' ' + y;
+
+        var grid = document.getElementById('bookingCalGrid');
+        grid.innerHTML = '';
+        var firstDay = new Date(y, m, 1).getDay();
+        var startOffset = (firstDay === 0) ? 6 : firstDay - 1;
+        var daysInMonth = new Date(y, m + 1, 0).getDate();
+        var today = new Date();
+        today.setHours(0,0,0,0);
+
+        for (var i = 0; i < startOffset; i++) {
+            var empty = document.createElement('span');
+            empty.className = 'booking-cal-day empty';
+            grid.appendChild(empty);
+        }
+
+        for (var d = 1; d <= daysInMonth; d++) {
+            var dt = new Date(y, m, d);
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'booking-cal-day';
+            btn.textContent = d;
+
+            var dow = dt.getDay();
+            var isPast = dt < today;
+            var isWeekend = (dow === 0 || dow === 6);
+
+            if (isPast) {
+                btn.classList.add('past');
+            } else if (isWeekend) {
+                btn.classList.add('weekend');
+            } else {
+                btn.classList.add('available');
+                (function(date, button) {
+                    button.addEventListener('click', function() {
+                        grid.querySelectorAll('.booking-cal-day').forEach(function(b) { b.classList.remove('selected'); });
+                        button.classList.add('selected');
+                        bookingState.date = date;
+                        generateTaken();
+                        setTimeout(function() { goToStep(3); renderTimeSlots(); }, 300);
+                    });
+                })(dt, btn);
+            }
+
+            if (dt.toDateString() === today.toDateString()) {
+                btn.classList.add('today');
+            }
+
+            grid.appendChild(btn);
+        }
+    }
+
+    document.getElementById('bookingPrevMonth').addEventListener('click', function() {
+        var today = new Date();
+        if (bookingState.year > today.getFullYear() || (bookingState.year === today.getFullYear() && bookingState.month > today.getMonth())) {
+            bookingState.month--;
+            if (bookingState.month < 0) { bookingState.month = 11; bookingState.year--; }
+            renderCalendar();
+        }
+    });
+
+    document.getElementById('bookingNextMonth').addEventListener('click', function() {
+        bookingState.month++;
+        if (bookingState.month > 11) { bookingState.month = 0; bookingState.year++; }
+        renderCalendar();
+    });
+
+    /* Time slots */
+    function renderTimeSlots() {
+        renderSlotGroup('bookingMorningSlots', morningTimes);
+        renderSlotGroup('bookingAfternoonSlots', afternoonTimes);
+    }
+
+    function renderSlotGroup(containerId, times) {
+        var container = document.getElementById(containerId);
+        container.innerHTML = '';
+        times.forEach(function(t) {
+            var pill = document.createElement('button');
+            pill.type = 'button';
+            pill.className = 'booking-time-pill';
+            pill.textContent = t;
+            if (takenSlots[t]) {
+                pill.classList.add('taken');
+            } else {
+                pill.addEventListener('click', function() {
+                    document.querySelectorAll('.booking-time-pill').forEach(function(p) { p.classList.remove('selected'); });
+                    pill.classList.add('selected');
+                    bookingState.time = t;
+                    setTimeout(function() { goToStep(4); renderSummary(); }, 300);
+                });
+            }
+            container.appendChild(pill);
+        });
+    }
+
+    /* Summary */
+    function renderSummary() {
+        document.getElementById('bookingSumService').textContent = bookingState.service;
+        var d = bookingState.date;
+        document.getElementById('bookingSumDate').textContent = dayNames[d.getDay()] + ', ' + d.getDate() + ' ' + monthNames[d.getMonth()] + ' ' + d.getFullYear();
+        document.getElementById('bookingSumTime').textContent = bookingState.time;
+        document.getElementById('bookingSumDuration').textContent = bookingState.duration;
+        document.getElementById('bookingSumPrice').textContent = bookingState.price;
+    }
+
+    document.getElementById('bookingConfirmBtn').addEventListener('click', function() {
+        goToStep(5);
+    });
+
+    /* Back buttons */
+    document.getElementById('bookingBack2').addEventListener('click', function() { goToStep(1); });
+    document.getElementById('bookingBack3').addEventListener('click', function() { goToStep(2); });
+    document.getElementById('bookingBack4').addEventListener('click', function() { goToStep(3); });
+
+    /* Restart */
+    document.getElementById('bookingRestart').addEventListener('click', function() {
+        document.querySelectorAll('.booking-service-card').forEach(function(c) { c.classList.remove('selected'); });
+        bookingState.service = '';
+        bookingState.date = null;
+        bookingState.time = '';
+        bookingState.month = new Date().getMonth();
+        bookingState.year = new Date().getFullYear();
+        goToStep(1);
+    });
+
+    goToStep(1);
+})();
+
+/* ============================================
+   AI RECEPTIONIST DEMO
+   ============================================ */
+(function() {
+    var recTimers = [];
+    var recPlaying = false;
+
+    function clearRecTimers() {
+        recTimers.forEach(function(t) { clearTimeout(t); });
+        recTimers = [];
+    }
+
+    function resetPhases() {
+        for (var i = 1; i <= 6; i++) {
+            var phase = document.getElementById('recPhase' + i);
+            if (phase) phase.classList.remove('active');
+        }
+        document.querySelectorAll('.receptionist-class-card').forEach(function(c) { c.classList.remove('visible'); });
+        document.getElementById('recResponse').classList.remove('visible');
+        document.querySelectorAll('.receptionist-action-item').forEach(function(a) { a.classList.remove('visible'); });
+    }
+
+    function showPhase(n) {
+        for (var i = 1; i <= 6; i++) {
+            var phase = document.getElementById('recPhase' + i);
+            if (phase) phase.classList.toggle('active', i === n);
+        }
+    }
+
+    function playSequence() {
+        if (recPlaying) return;
+        recPlaying = true;
+        clearRecTimers();
+        resetPhases();
+
+        /* Phase 1: Incoming — 0ms */
+        showPhase(1);
+
+        /* Phase 2: AI Analysis — 1500ms */
+        recTimers.push(setTimeout(function() { showPhase(2); }, 1500));
+
+        /* Phase 3: Classification — 3200ms */
+        recTimers.push(setTimeout(function() {
+            showPhase(3);
+            document.querySelectorAll('.receptionist-class-card').forEach(function(card) {
+                var delay = parseInt(card.dataset.delay) * 300;
+                recTimers.push(setTimeout(function() { card.classList.add('visible'); }, delay));
+            });
+        }, 3200));
+
+        /* Phase 4: Response — 5400ms */
+        recTimers.push(setTimeout(function() {
+            showPhase(4);
+            recTimers.push(setTimeout(function() {
+                document.getElementById('recResponse').classList.add('visible');
+            }, 150));
+        }, 5400));
+
+        /* Phase 5: Actions — 7000ms */
+        recTimers.push(setTimeout(function() {
+            showPhase(5);
+            document.querySelectorAll('.receptionist-action-item').forEach(function(item) {
+                var delay = parseInt(item.dataset.delay) * 400;
+                recTimers.push(setTimeout(function() { item.classList.add('visible'); }, delay));
+            });
+        }, 7000));
+
+        /* Phase 6: Finale — 9200ms */
+        recTimers.push(setTimeout(function() {
+            showPhase(6);
+            recPlaying = false;
+        }, 9200));
+    }
+
+    function stopSequence() {
+        clearRecTimers();
+        resetPhases();
+        recPlaying = false;
+    }
+
+    /* Replay button */
+    document.getElementById('recReplayBtn').addEventListener('click', function() {
+        recPlaying = false;
+        playSequence();
+    });
+
+    /* Expose for tab switching */
+    window._receptionistPlay = playSequence;
+    window._receptionistStop = stopSequence;
 })();
 
 /* ============================================

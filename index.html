@@ -1669,6 +1669,146 @@ section::before {
 
 .receptionist-replay-btn { margin-top: 8px; }
 
+/* Progress bar */
+.rec-progress {
+    height: 3px;
+    background: var(--border);
+    border-radius: 3px;
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.rec-progress-fill {
+    height: 100%;
+    width: 16.66%;
+    background: linear-gradient(90deg, var(--cyan), var(--violet));
+    border-radius: 3px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Step indicators */
+.rec-steps {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    gap: 4px;
+}
+
+.rec-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 2px;
+    flex: 1;
+    transition: var(--transition);
+}
+
+.rec-step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: var(--bg-dark);
+    border: 2px solid var(--border);
+    color: var(--white-muted);
+    transition: var(--transition);
+}
+
+.rec-step-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--white-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    transition: var(--transition);
+}
+
+.rec-step.active .rec-step-num {
+    background: var(--cyan-dim);
+    border-color: var(--cyan);
+    color: var(--cyan);
+}
+
+.rec-step.active .rec-step-label {
+    color: var(--cyan);
+}
+
+.rec-step.completed .rec-step-num {
+    background: rgba(52,211,153,0.15);
+    border-color: var(--success);
+    color: var(--success);
+}
+
+.rec-step.completed .rec-step-label {
+    color: var(--white-dim);
+}
+
+/* Navigation buttons */
+.rec-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.rec-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 20px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: var(--bg-dark);
+    color: var(--white-dim);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.rec-nav-btn:hover:not(:disabled) {
+    border-color: var(--cyan);
+    color: var(--cyan);
+}
+
+.rec-nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.rec-nav-next {
+    background: var(--cyan-dim);
+    border-color: rgba(0,229,255,0.3);
+    color: var(--cyan);
+}
+
+.rec-nav-next:hover:not(:disabled) {
+    background: rgba(0,229,255,0.25);
+}
+
+.rec-nav-counter {
+    font-size: 0.8rem;
+    color: var(--white-muted);
+    font-weight: 500;
+}
+
+@media (max-width: 480px) {
+    .rec-step-label { display: none; }
+    .rec-steps { gap: 2px; }
+    .rec-nav-btn { padding: 8px 14px; font-size: 0.8rem; }
+}
+
 /* ============================================
    PROCESS TIMELINE
    ============================================ */
@@ -2926,10 +3066,24 @@ section::before {
         <!-- AI Receptionist -->
         <div class="demo-panel" id="demo-receptionist">
             <div class="receptionist-container reveal">
+                <!-- Progress bar -->
+                <div class="rec-progress">
+                    <div class="rec-progress-fill" id="recProgressFill"></div>
+                </div>
+                <!-- Step indicators -->
+                <div class="rec-steps" id="recSteps">
+                    <button class="rec-step active" data-step="1"><span class="rec-step-num">1</span><span class="rec-step-label">Incoming</span></button>
+                    <button class="rec-step" data-step="2"><span class="rec-step-num">2</span><span class="rec-step-label">Analyse</span></button>
+                    <button class="rec-step" data-step="3"><span class="rec-step-num">3</span><span class="rec-step-label">Classify</span></button>
+                    <button class="rec-step" data-step="4"><span class="rec-step-num">4</span><span class="rec-step-label">Respond</span></button>
+                    <button class="rec-step" data-step="5"><span class="rec-step-num">5</span><span class="rec-step-label">Actions</span></button>
+                    <button class="rec-step" data-step="6"><span class="rec-step-num">6</span><span class="rec-step-label">Result</span></button>
+                </div>
+
                 <div class="receptionist-stage" id="receptionistStage">
 
                     <!-- Phase 1: Incoming notification -->
-                    <div class="receptionist-phase" id="recPhase1">
+                    <div class="receptionist-phase active" id="recPhase1">
                         <div class="receptionist-phone-ring" id="recPhoneRing">
                             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
                         </div>
@@ -3010,9 +3164,22 @@ section::before {
                         <div class="receptionist-finale">
                             <p class="receptionist-finale-stat">All of this happened in under 3 seconds.<br>No human required.</p>
                             <a href="#contact" class="btn btn-primary">Get AI Receptionist</a>
-                            <button class="btn btn-outline btn-sm receptionist-replay-btn" id="recReplayBtn">Replay</button>
+                            <button class="btn btn-outline btn-sm receptionist-replay-btn" id="recReplayBtn">Replay Demo</button>
                         </div>
                     </div>
+                </div>
+
+                <!-- Next / navigation -->
+                <div class="rec-nav">
+                    <button class="rec-nav-btn" id="recPrevBtn" disabled>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                        Back
+                    </button>
+                    <span class="rec-nav-counter" id="recCounter">Step 1 of 6</span>
+                    <button class="rec-nav-btn rec-nav-next" id="recNextBtn">
+                        Next
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
                 </div>
             </div>
         </div>
@@ -4102,91 +4269,138 @@ document.querySelectorAll('.demo-tab').forEach(tab => {
    AI RECEPTIONIST DEMO
    ============================================ */
 (function() {
-    var recTimers = [];
-    var recPlaying = false;
+    var currentStep = 1;
+    var totalSteps = 6;
+    var autoTimer = null;
+    var phaseTimers = [];
+    var AUTO_DELAY = 4000; /* 4 seconds per step — generous reading time */
 
-    function clearRecTimers() {
-        recTimers.forEach(function(t) { clearTimeout(t); });
-        recTimers = [];
+    var progressFill = document.getElementById('recProgressFill');
+    var stepBtns = document.querySelectorAll('.rec-step');
+    var prevBtn = document.getElementById('recPrevBtn');
+    var nextBtn = document.getElementById('recNextBtn');
+    var counter = document.getElementById('recCounter');
+
+    function clearPhaseTimers() {
+        phaseTimers.forEach(function(t) { clearTimeout(t); });
+        phaseTimers = [];
     }
 
-    function resetPhases() {
-        for (var i = 1; i <= 6; i++) {
-            var phase = document.getElementById('recPhase' + i);
-            if (phase) phase.classList.remove('active');
-        }
+    function clearAuto() {
+        if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+    }
+
+    function resetAnimations() {
         document.querySelectorAll('.receptionist-class-card').forEach(function(c) { c.classList.remove('visible'); });
-        document.getElementById('recResponse').classList.remove('visible');
+        var resp = document.getElementById('recResponse');
+        if (resp) resp.classList.remove('visible');
         document.querySelectorAll('.receptionist-action-item').forEach(function(a) { a.classList.remove('visible'); });
     }
 
-    function showPhase(n) {
-        for (var i = 1; i <= 6; i++) {
+    function updateUI() {
+        /* Progress bar */
+        progressFill.style.width = ((currentStep / totalSteps) * 100) + '%';
+
+        /* Step indicators */
+        stepBtns.forEach(function(btn) {
+            var s = parseInt(btn.dataset.step);
+            btn.classList.remove('active', 'completed');
+            if (s === currentStep) btn.classList.add('active');
+            else if (s < currentStep) btn.classList.add('completed');
+        });
+
+        /* Phase visibility */
+        for (var i = 1; i <= totalSteps; i++) {
             var phase = document.getElementById('recPhase' + i);
-            if (phase) phase.classList.toggle('active', i === n);
+            if (phase) phase.classList.toggle('active', i === currentStep);
+        }
+
+        /* Counter text */
+        counter.textContent = 'Step ' + currentStep + ' of ' + totalSteps;
+
+        /* Nav buttons */
+        prevBtn.disabled = (currentStep === 1);
+        if (currentStep === totalSteps) {
+            nextBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg> Replay';
+        } else {
+            nextBtn.innerHTML = 'Next <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>';
+        }
+
+        /* Phase-specific animations */
+        clearPhaseTimers();
+        resetAnimations();
+        if (currentStep === 3) {
+            document.querySelectorAll('.receptionist-class-card').forEach(function(card) {
+                var delay = parseInt(card.dataset.delay) * 350;
+                phaseTimers.push(setTimeout(function() { card.classList.add('visible'); }, delay));
+            });
+        } else if (currentStep === 4) {
+            phaseTimers.push(setTimeout(function() {
+                document.getElementById('recResponse').classList.add('visible');
+            }, 200));
+        } else if (currentStep === 5) {
+            document.querySelectorAll('.receptionist-action-item').forEach(function(item) {
+                var delay = parseInt(item.dataset.delay) * 500;
+                phaseTimers.push(setTimeout(function() { item.classList.add('visible'); }, delay));
+            });
         }
     }
 
-    function playSequence() {
-        if (recPlaying) return;
-        recPlaying = true;
-        clearRecTimers();
-        resetPhases();
-
-        /* Phase 1: Incoming — 0ms */
-        showPhase(1);
-
-        /* Phase 2: AI Analysis — 1500ms */
-        recTimers.push(setTimeout(function() { showPhase(2); }, 1500));
-
-        /* Phase 3: Classification — 3200ms */
-        recTimers.push(setTimeout(function() {
-            showPhase(3);
-            document.querySelectorAll('.receptionist-class-card').forEach(function(card) {
-                var delay = parseInt(card.dataset.delay) * 300;
-                recTimers.push(setTimeout(function() { card.classList.add('visible'); }, delay));
-            });
-        }, 3200));
-
-        /* Phase 4: Response — 5400ms */
-        recTimers.push(setTimeout(function() {
-            showPhase(4);
-            recTimers.push(setTimeout(function() {
-                document.getElementById('recResponse').classList.add('visible');
-            }, 150));
-        }, 5400));
-
-        /* Phase 5: Actions — 7000ms */
-        recTimers.push(setTimeout(function() {
-            showPhase(5);
-            document.querySelectorAll('.receptionist-action-item').forEach(function(item) {
-                var delay = parseInt(item.dataset.delay) * 400;
-                recTimers.push(setTimeout(function() { item.classList.add('visible'); }, delay));
-            });
-        }, 7000));
-
-        /* Phase 6: Finale — 9200ms */
-        recTimers.push(setTimeout(function() {
-            showPhase(6);
-            recPlaying = false;
-        }, 9200));
+    function goToStep(step) {
+        clearAuto();
+        clearPhaseTimers();
+        currentStep = Math.max(1, Math.min(step, totalSteps));
+        updateUI();
+        /* Auto-advance unless on the final step */
+        if (currentStep < totalSteps) {
+            var delay = currentStep === 5 ? 5500 : AUTO_DELAY; /* extra time for actions list */
+            autoTimer = setTimeout(function() { goToStep(currentStep + 1); }, delay);
+        }
     }
 
-    function stopSequence() {
-        clearRecTimers();
-        resetPhases();
-        recPlaying = false;
-    }
+    /* Next button */
+    nextBtn.addEventListener('click', function() {
+        if (currentStep === totalSteps) {
+            goToStep(1); /* replay */
+        } else {
+            goToStep(currentStep + 1);
+        }
+    });
+
+    /* Prev button */
+    prevBtn.addEventListener('click', function() {
+        goToStep(currentStep - 1);
+    });
+
+    /* Step dot clicks */
+    stepBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            goToStep(parseInt(btn.dataset.step));
+        });
+    });
 
     /* Replay button */
     document.getElementById('recReplayBtn').addEventListener('click', function() {
-        recPlaying = false;
-        playSequence();
+        goToStep(1);
     });
 
-    /* Expose for tab switching */
-    window._receptionistPlay = playSequence;
-    window._receptionistStop = stopSequence;
+    /* Exposed API for tab switching */
+    window._receptionistPlay = function() {
+        goToStep(1);
+    };
+    window._receptionistStop = function() {
+        clearAuto();
+        clearPhaseTimers();
+        currentStep = 1;
+        resetAnimations();
+        for (var i = 1; i <= totalSteps; i++) {
+            var phase = document.getElementById('recPhase' + i);
+            if (phase) phase.classList.remove('active');
+        }
+    };
+
+    /* Initial state */
+    updateUI();
 })();
 
 /* ============================================
